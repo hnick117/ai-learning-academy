@@ -17,3 +17,8 @@ export function watchAttempts(uid,day,fn,error){return onSnapshot(collection(db,
 
 export function savePosition(uid,day){if(auth.currentUser?.uid!==uid)throw Error('請重新登入');return setDoc(doc(db,'users',uid),{lastDay:day,updatedAt:serverTimestamp()},{merge:true});}
 export const watchPosition=(uid,fn,error)=>onSnapshot(doc(db,'users',uid),s=>fn(s.data()?.lastDay),error);
+
+export function markStudy(uid){if(auth.currentUser?.uid!==uid)throw Error('請重新登入');const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return setDoc(doc(db,'users',uid,'studyDays',day),{updatedAt:serverTimestamp()},{merge:true});}
+export const watchStudy=(uid,fn,error)=>onSnapshot(collection(db,'users',uid,'studyDays'),s=>fn(s.size),error);
+export const watchFinal=(uid,fn,error)=>onSnapshot(doc(db,'users',uid,'exams','final'),s=>fn(s.data()||null),error);
+export function saveFinal(uid,data){if(auth.currentUser?.uid!==uid)throw Error('請重新登入');const ref=doc(db,'users',uid,'exams','final'),attempt=doc(collection(ref,'attempts'));return runTransaction(db,async tx=>{const old=(await tx.get(ref)).data()||{};tx.set(ref,{...data,bestScore:Math.max(old.bestScore||0,data.score),passed:!!old.passed||data.score>=80,attemptCount:(old.attemptCount||0)+1,updatedAt:serverTimestamp()},{merge:true});tx.set(attempt,{...data,createdAt:serverTimestamp()});});}
