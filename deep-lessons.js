@@ -1,2 +1,3 @@
 import week01 from './curriculum/week-01.js';
-export const deepLessons = {...week01};
+import week02 from './curriculum/week-02.js';
+export const deepLessons = {...week01,...week02};
